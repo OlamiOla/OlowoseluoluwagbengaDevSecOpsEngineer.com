@@ -1,21 +1,15 @@
-// Navigation scroll effect with smooth backdrop blur
+// Navigation scroll effect
 const navbar = document.getElementById('navbar');
-let lastScroll = 0;
 
 window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    // Add/remove scrolled class for background effect
-    if (currentScroll > 50) {
+    if (window.pageYOffset > 50) {
         navbar.classList.add('scrolled');
     } else {
         navbar.classList.remove('scrolled');
     }
-    
-    lastScroll = currentScroll;
 });
 
-// Mobile menu toggle with smooth animation
+// Mobile menu toggle
 const hamburger = document.getElementById('hamburger');
 const navMenu = document.querySelector('.nav-menu');
 
@@ -40,26 +34,19 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         e.preventDefault();
         const targetId = this.getAttribute('href');
         const target = document.querySelector(targetId);
-        
+
         if (target) {
-            const offsetTop = target.offsetTop - 100;
             window.scrollTo({
-                top: offsetTop,
+                top: target.offsetTop - 90,
                 behavior: 'smooth'
             });
         }
     });
 });
 
-// Active navigation link based on scroll position with Intersection Observer
+// Active navigation link based on scroll position
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.nav-link');
-
-const observerOptions = {
-    root: null,
-    rootMargin: '-20% 0px -80% 0px',
-    threshold: 0
-};
 
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -73,49 +60,46 @@ const observer = new IntersectionObserver((entries) => {
             });
         }
     });
-}, observerOptions);
-
-sections.forEach(section => {
-    observer.observe(section);
+}, {
+    root: null,
+    rootMargin: '-20% 0px -80% 0px',
+    threshold: 0
 });
 
-// Scroll reveal animation for elements
+sections.forEach(section => observer.observe(section));
+
+// Scroll reveal animation
 const revealElements = () => {
-    const elements = document.querySelectorAll('.experience-card, .project-card, .skill-item, .timeline-item, .section-header, .about-content');
-    
-    elements.forEach(element => {
-        const elementTop = element.getBoundingClientRect().top;
-        const elementVisible = 150;
-        
-        if (elementTop < window.innerHeight - elementVisible) {
-            element.classList.add('reveal', 'active');
-        }
-    });
+    document.querySelectorAll('.experience-card, .project-card, .skill-item, .timeline-item, .section-header, .about-content, .skills-category, .stat-item')
+        .forEach(element => {
+            if (element.getBoundingClientRect().top < window.innerHeight - 120) {
+                element.classList.add('reveal', 'active');
+            }
+        });
 };
 
-// Initialize reveal on load
 window.addEventListener('load', revealElements);
 window.addEventListener('scroll', revealElements);
 
-// Typing effect for hero subtitle with better timing
+// Typing effect for hero subtitle
 const heroSubtitle = document.querySelector('.hero-subtitle');
 if (heroSubtitle) {
     const originalText = heroSubtitle.textContent;
     heroSubtitle.textContent = '';
-    
+
     let charIndex = 0;
     const typeWriter = () => {
         if (charIndex < originalText.length) {
             heroSubtitle.textContent += originalText.charAt(charIndex);
             charIndex++;
-            setTimeout(typeWriter, 40);
+            setTimeout(typeWriter, 35);
         }
     };
-    
-    setTimeout(typeWriter, 600);
+
+    setTimeout(typeWriter, 500);
 }
 
-// Enhanced parallax effect for gradient orbs with smoother movement
+// Gentle parallax for background orbs
 const orbs = document.querySelectorAll('.gradient-orb');
 let mouseX = 0;
 let mouseY = 0;
@@ -128,49 +112,44 @@ window.addEventListener('mousemove', (e) => {
 });
 
 const animateOrbs = () => {
-    orbX += (mouseX - orbX) * 0.05;
-    orbY += (mouseY - orbY) * 0.05;
-    
+    orbX += (mouseX - orbX) * 0.03;
+    orbY += (mouseY - orbY) * 0.03;
+
     orbs.forEach((orb, index) => {
-        const speed = (index + 1) * 15;
-        const xOffset = orbX * speed;
-        const yOffset = orbY * speed;
-        
-        orb.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+        const speed = (index + 1) * 10;
+        orb.style.transform = `translate(${orbX * speed}px, ${orbY * speed}px)`;
     });
-    
+
     requestAnimationFrame(animateOrbs);
 };
 
-animateOrbs();
+if (orbs.length) animateOrbs();
 
-// Counter animation for stats with easing
+// Counter animation for numeric stats only (skips labels like "Remote")
 const animateCounters = () => {
-    const counters = document.querySelectorAll('.stat-number');
-    
-    counters.forEach(counter => {
-        const target = parseInt(counter.textContent);
-        const duration = 2500;
+    document.querySelectorAll('.stat-number').forEach(counter => {
+        const text = counter.textContent.trim();
+        const match = text.match(/^(\d+)(.*)$/);
+        if (!match) return;
+
+        const target = parseInt(match[1], 10);
+        const suffix = match[2];
+        const duration = 2000;
         const step = target / (duration / 16);
         let current = 0;
-        
+
         const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
-        
+
         const updateCounter = () => {
             current += step;
-            const progress = current / target;
-            const easedProgress = easeOutQuart(Math.min(progress, 1));
-            const currentValue = Math.floor(target * easedProgress);
-            
+            const progress = Math.min(current / target, 1);
+            counter.textContent = Math.floor(target * easeOutQuart(progress)) + suffix;
+
             if (current < target) {
-                counter.textContent = currentValue + '+';
                 requestAnimationFrame(updateCounter);
-            } else {
-                counter.textContent = target + '+';
             }
         };
-        
-        // Start animation when element is in view
+
         const counterObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -179,153 +158,18 @@ const animateCounters = () => {
                 }
             });
         }, { threshold: 0.5 });
-        
+
         counterObserver.observe(counter);
     });
 };
 
 animateCounters();
 
-// Add magnetic effect to buttons
-const buttons = document.querySelectorAll('.btn');
-buttons.forEach(button => {
-    button.addEventListener('mousemove', (e) => {
-        const rect = button.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        
-        button.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`;
-    });
-    
-    button.addEventListener('mouseleave', () => {
-        button.style.transform = 'translate(0, 0)';
-    });
-});
-
-// Add 3D tilt effect to project cards
-const projectCards = document.querySelectorAll('.project-card');
-projectCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        const rotateX = (y - centerY) / 20;
-        const rotateY = (centerX - x) / 20;
-        
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
-    });
-    
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
-    });
-});
-
-// Smooth reveal for section headers
-const sectionHeaders = document.querySelectorAll('.section-header');
-const headerObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('reveal', 'active');
-        }
-    });
-}, { threshold: 0.3 });
-
-sectionHeaders.forEach(header => {
-    headerObserver.observe(header);
-});
-
-// Add cursor trail effect (optional, for modern feel)
-const cursorTrail = document.createElement('div');
-cursorTrail.style.cssText = `
-    position: fixed;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: rgba(99, 102, 241, 0.3);
-    pointer-events: none;
-    z-index: 9999;
-    transition: transform 0.1s ease;
-    mix-blend-mode: screen;
-`;
-document.body.appendChild(cursorTrail);
-
-let cursorX = 0;
-let cursorY = 0;
-let trailX = 0;
-let trailY = 0;
-
-document.addEventListener('mousemove', (e) => {
-    cursorX = e.clientX;
-    cursorY = e.clientY;
-});
-
-const animateCursor = () => {
-    trailX += (cursorX - trailX) * 0.15;
-    trailY += (cursorY - trailY) * 0.15;
-    
-    cursorTrail.style.transform = `translate(${trailX - 10}px, ${trailY - 10}px)`;
-    
-    requestAnimationFrame(animateCursor);
-};
-
-animateCursor();
-
-// Hide cursor trail when not moving
-let cursorTimeout;
-document.addEventListener('mousemove', () => {
-    cursorTrail.style.opacity = '1';
-    clearTimeout(cursorTimeout);
-    cursorTimeout = setTimeout(() => {
-        cursorTrail.style.opacity = '0';
-    }, 2000);
-});
-
-// Performance optimization: Pause animations when tab is not visible
+// Pause orb animations when tab is hidden
+const orbsList = document.querySelectorAll('.gradient-orb');
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        document.querySelectorAll('.gradient-orb').forEach(orb => {
-            orb.style.animationPlayState = 'paused';
-        });
-    } else {
-        document.querySelectorAll('.gradient-orb').forEach(orb => {
-            orb.style.animationPlayState = 'running';
-        });
-    }
-});
-
-// Lazy load images for better performance
-const lazyImages = document.querySelectorAll('img[data-src]');
-const imageObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const img = entry.target;
-            img.src = img.dataset.src;
-            img.removeAttribute('data-src');
-            imageObserver.unobserve(img);
-        }
+    const state = document.hidden ? 'paused' : 'running';
+    orbsList.forEach(orb => {
+        orb.style.animationPlayState = state;
     });
-});
-
-lazyImages.forEach(img => imageObserver.observe(img));
-
-// Add smooth scroll progress indicator
-const progressBar = document.createElement('div');
-progressBar.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 3px;
-    background: var(--gradient-primary);
-    z-index: 10000;
-    transition: width 0.1s ease;
-`;
-document.body.appendChild(progressBar);
-
-window.addEventListener('scroll', () => {
-    const scrollTop = window.pageYOffset;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = (scrollTop / docHeight) * 100;
-    progressBar.style.width = scrollPercent + '%';
 });
